@@ -108,24 +108,29 @@
 
 
 
-	<script>
-  if ((typeof Cordova == 'undefined') || (typeof cordova == 'undefined')) alert('Cordova variable does not exist. Check that you have included cordova.js correctly');
-  if (typeof CDV == 'undefined') alert('CDV variable does not exist. Check that you have included pg-plugin-fb-connect.js correctly');
-  if (typeof FB == 'undefined') alert('FB variable does not exist. Check that you have included the Facebook JS SDK file.');
-  
+<script>
+  if (typeof Cordova === 'undefined' || typeof cordova === 'undefined') {
+      if (window.console) console.warn('Cordova variable not found; running in web mode.');
+  }
+  if (typeof CDV === 'undefined') {
+      if (window.console) console.warn('CDV variable not found; Facebook native bridge may be unavailable.');
+  }
+  if (typeof FB === 'undefined') {
+      if (window.console) console.warn('FB variable not found; Facebook login/features will be disabled.');
+  }
+
   document.addEventListener('deviceready', function() {
-                            try {
-                            //alert('Device is ready! Make sure you set your app_id below this alert.');
-                            FB.init({ appId: "525389767474461", nativeInterface: CDV.FB, useCachedDialogs: false });
-                            } catch (e) {
-                            alert(e);
-                            }
-                            }, false);
+      try {
+          if (typeof FB !== 'undefined' && typeof CDV !== 'undefined' && CDV && CDV.FB) {
+              FB.init({ appId: "525389767474461", nativeInterface: CDV.FB, useCachedDialogs: false });
+          }
+      } catch (e) {
+          console.error(e);
+      }
+  }, false);
 
+</script>
 
-
-
-  </script>
 	
 	
 	

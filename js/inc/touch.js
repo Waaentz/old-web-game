@@ -132,7 +132,43 @@ var touch = {
 		touch.isSliding = true;
 		touch.trackTrail = [];
 	},
-	
+
+	normalizeEvent:function(e){
+		if(!e)return {pageX:0, pageY:0};
+		
+		if(e.pageX === undefined || e.pageY === undefined){
+			if(e.touches && e.touches.length){
+				e = e.touches[0];
+			}else if(e.changedTouches && e.changedTouches.length){
+				e = e.changedTouches[0];
+			}
+		}
+		
+		var pageX = e.pageX;
+		var pageY = e.pageY;
+		
+		if(pageX === undefined && e.clientX !== undefined){
+			pageX = e.clientX + (window.pageXOffset || document.documentElement.scrollLeft || 0);
+		}
+		if(pageY === undefined && e.clientY !== undefined){
+			pageY = e.clientY + (window.pageYOffset || document.documentElement.scrollTop || 0);
+		}
+		
+		return {
+			pageX:pageX,
+			pageY:pageY,
+			target:e.target,
+			currentTarget:e.currentTarget,
+			type:e.type,
+			preventDefault:function(){
+				if(e.preventDefault) e.preventDefault();
+			},
+			stopPropagation:function(){
+				if(e.stopPropagation) e.stopPropagation();
+			}
+		};
+	},
+
 	init:function(){
 		//var trackTrail = [];
 		var isDown = false;
@@ -140,7 +176,12 @@ var touch = {
 		var holdTimer;
 		touch.isSliding = false;
 		
+		var normalize = function(e){
+			return touch.normalizeEvent(e);
+		}
+		
 		document.body.onmousedown = function(e){
+			e = normalize(e);
 			if(!touch.powerDisable){
 			
 				if(!touch.disabled){
@@ -182,6 +223,7 @@ var touch = {
 		}
 		
 		document.body.onmouseup = function(e){
+			e = normalize(e);
 			
 			if(!touch.powerDisable){
 			
@@ -212,6 +254,7 @@ var touch = {
 		}
 		
 		document.body.onmousemove = function(e){
+			e = normalize(e);
 			
 			if(!touch.powerDisable){
 			
@@ -250,10 +293,20 @@ var touch = {
 			}
 		}
 		
-		//Append iphone touch functions
-		window.ontouchstart = document.body.onmousedown;
-		window.ontouchmove = document.body.onmousemove;
-		window.ontouchend = document.body.onmouseup;
+		document.body.ontouchstart = function(e){
+			return document.body.onmousedown(e);
+		};
+		document.body.ontouchmove = function(e){
+			return document.body.onmousemove(e);
+		};
+		document.body.ontouchend = function(e){
+			return document.body.onmouseup(e);
+		};
+		
+		// Keep compatibility with older inline window handlers used by older Cordova/WebView contexts
+		window.ontouchstart = document.body.ontouchstart;
+		window.ontouchmove = document.body.ontouchmove;
+		window.ontouchend = document.body.ontouchend;
 		
 	},
 	
